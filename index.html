@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>雨の日 配車予測｜東京23区</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>☔ 雨の日 配車予測 <small>東京23区</small></h1>
+      <p class="muted">天気予報から、どの区で配車が増えそうかを予測します</p>
+    </div>
+    <div class="controls">
+      <div class="seg">
+        <button data-day="0">今日</button>
+        <button data-day="1" class="active">明日</button>
+        <button data-day="2">明後日</button>
+      </div>
+      <select id="scenario" aria-label="雨シミュレーション"></select>
+      <button id="reload" class="ghost">↻ 再取得</button>
+    </div>
+  </header>
+
+  <div id="status" class="status info"></div>
+
+  <main>
+    <section id="summary" class="summary"></section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>区ごとの配車増加マップ</h2>
+        <p class="muted small">色が濃いほど配車の増加量が大きい区。数字は順位、％は平常時からの増加率。クリックで詳細。</p>
+        <div id="map" class="map"></div>
+        <div class="legend">
+          <span><i class="l0"></i>平常</span><span><i class="l1"></i>やや増</span><span><i class="l2"></i>増加</span><span><i class="l3"></i>大幅増</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>選んだ区の詳細</h2>
+        <div id="detail"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>時間帯別の配車増加（23区合計）</h2>
+      <p class="muted small">どの時間に車両を厚くすべきかの目安。💧は雨が降る時間。</p>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section class="card">
+      <h2>配車が増える区ランキング</h2>
+      <div class="table-wrap">
+        <table id="ranking">
+          <thead>
+            <tr><th>順位</th><th>区</th><th>見込み</th><th>増加率</th><th>増加量（指数）</th><th>ピーク時間帯</th><th>要因</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card note">
+      <h2>予測の考え方</h2>
+      <ol>
+        <li>Open-Meteo の天気APIで、23区それぞれの区役所地点の1時間ごとの降水量・降水確率・気温・風速を取得</li>
+        <li>降水量が多いほど配車が増えると考え、1時間ごとの増加率を算出（小雨+10% / 弱い雨+20% / 本降り+35% / 強い雨+50% が上限、降水確率で調整）</li>
+        <li>朝の通勤（×1.5）・夕方の帰宅（×1.4）など、時間帯で重みをつけて1日分を平均し、最も増える時間帯の値も4割加味（朝だけの雨が薄まらないように）。冷え込み・猛暑・強風も少し上乗せ</li>
+        <li>区ごとの「雨への感応度」（駅から遠い住宅地・ビジネス街は高め、空港中心の大田区は低め）を掛けて増加率を決定</li>
+        <li>増加量 = 平常時の配車指数 × 増加率 で順位づけ</li>
+      </ol>
+      <p class="muted small">※ 平常時の配車指数と感応度は仮説値です。<code>js/config.js</code> を自社の実績データに置き換えると精度が上がります。天気データ：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0）</p>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/predict.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
